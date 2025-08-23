@@ -9,6 +9,9 @@ const userSchema = new Schema(
     name: {
       type: String, trim: true
     },
+    username: {
+      type: String, trim: true, unique: true
+    },
     email: { type: String, unique: true, trim: true },
     mobile: { type: String, unique: true, trim: true, sparse: true },
 
@@ -28,13 +31,7 @@ const userSchema = new Schema(
     emailVerified: { type: Boolean, default: false },
     verificationToken: { type: String, trim: true },
     verificationTokenExpires: { type: String, trim: true },
-    dob: { type: String, trim: true },
-    playerLevel: { type: String, trim: true },
-    playerRating: { type: String, trim: true },
-    playerRank: { type: String, trim: true },
-    playerPoints: { type: String, trim: true },
-    playerWins: { type: String, trim: true },
-    playerLosses: { type: String, trim: true },
+    
   },
   {
     toJSON: { getters: true },

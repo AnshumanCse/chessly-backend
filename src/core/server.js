@@ -167,27 +167,20 @@ export const createServer = () => {
   });
 
   /**
-   * Enable Cross-Origin Resource Sharing (CORS)
+   * Enable Cross-Origin Resource Sharing (CORS) - allow all origins with credentials
    */
-  const allowedOrigins = [];
-
   app.set('trust proxy', 1);
 
   const corsOptions = {
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.indexOf(origin) !== -1) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    origin: true, // reflect request origin
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     optionsSuccessStatus: 200,
   };
-  
-  app.use(cors());
-  app.options('*', cors());
+
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
 
   app.use(
     session({

@@ -65,6 +65,11 @@ const register = async (req, res) => {
       });
     }
 
+    // normalize inputs
+    if (payload.email) payload.email = String(payload.email).trim().toLowerCase();
+    if (payload.mobile) payload.mobile = String(payload.mobile).replace(/\D/g, '').slice(-10);
+    if (payload.name) payload.name = String(payload.name).trim();
+
     await createUserValidation.validate(payload);
 
     const token = uuidv4();
@@ -94,11 +99,16 @@ const register = async (req, res) => {
     const dynamicValues = {
       name: userName,
       verifyUrl: `${config.baseUrl}/verify-email?token=${token}&email=${hashedEmail}&key=${key.toString('hex')}&iv=${iv.toString('hex')}`,
-      verifyUrlText: `${config.baseUrl.BASE_URL}/verify-email?token=${token}&email=${hashedEmail}&key=${key.toString('hex')}&iv=${iv.toString('hex')}`,
+      verifyUrlText: `${config.baseUrl}/verify-email?token=${token}&email=${hashedEmail}&key=${key.toString('hex')}&iv=${iv.toString('hex')}`,
       email: email,
     };
 
-    await sendEmail(email, userName, subject, templateName, dynamicValues);
+    try {
+      await sendEmail(email, userName, subject, templateName, dynamicValues);
+    } catch (mailErr) {
+      console.warn('Email send failed during register:', mailErr?.message || mailErr);
+      // continue without failing registration
+    }
 
     const newUser = new User(payload);
 
@@ -938,11 +948,15 @@ const resendVerificationUser = async (req, res) => {
     const dynamicValues = {
       name: userName,
       verifyUrl: `${config.baseUrl}/verify-email?token=${token}&email=${hashedEmail}&key=${key.toString('hex')}&iv=${iv.toString('hex')}`,
-      verifyUrlText: `${config.baseUrl.BASE_URL}/verify-email?token=${token}&email=${hashedEmail}&key=${key.toString('hex')}&iv=${iv.toString('hex')}`,
+      verifyUrlText: `${config.baseUrl}/verify-email?token=${token}&email=${hashedEmail}&key=${key.toString('hex')}&iv=${iv.toString('hex')}`,
       email: user.email,
     };
 
-    sendEmail(user.email, userName, subject, templateName, dynamicValues);
+    try {
+      await sendEmail(user.email, userName, subject, templateName, dynamicValues);
+    } catch (mailErr) {
+      console.warn('Email send failed during resend verification:', mailErr?.message || mailErr);
+    }
 
     user.verificationToken = hashedToken;
     user.verificationTokenExpires = verificationTokenExpires;

@@ -5,7 +5,7 @@ import auth from '../../../middlewares/auth.middleware';
 
 const router = express.Router();
 
-// router.post('/register', userController.register);
+router.post('/register', userController.register);
 router.post('/login', userController.login);
 router.get('/mail-verify', userController.verifyEmail);
 router.post('/forget-password', userController.forgotPassword);

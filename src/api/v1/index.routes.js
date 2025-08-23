@@ -5,13 +5,15 @@ import httpStatus from '../../utils/httpStatus';
 
 // import userRoutes from './User/user.route';
 import userRoutes from './User/user.route';
-
+import palyerRoutes from './player/player.route'
 const { FileUploadController } = require('./common/fileupload.controller');
 const { upload, uploadFile, uploadMultipleFiles } = FileUploadController;
 const { SearchController } = require('./common/search.controller');
 
 // all v1 routes
 router.use('/auth', userRoutes);
+router.use('/player', palyerRoutes);
+
 // router.use('/cluster', ClusterRoutes);
 
 
